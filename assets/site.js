@@ -1,39 +1,97 @@
-// Hobaru2go – kleine Helfer ohne Tracking: passenden Store hervorheben, Jahreszeit markieren, Sprache merken.
+// Hobaru2go – kleine Helfer ohne Tracking: passenden Store hervorheben, Jahreszeit markieren, Sprache merken, Musik.
 (function () {
   var ua = navigator.userAgent || '';
   var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   var android = /Android/.test(ua);
-  var sel = ios ? '.badge.ios' : android ? '.badge.android' : null;
-  if (sel) document.querySelectorAll(sel).forEach(function (b) { b.classList.add('highlight'); });
 
-  // Aktuelle Jahreszeit (Nordhalbkugel, wie im Spiel)
-  var m = new Date().getMonth() + 1;
-  var season = m >= 3 && m <= 5 ? 'spring' : m >= 6 && m <= 8 ? 'summer' : m >= 9 && m <= 11 ? 'autumn' : 'winter';
-  var el = document.querySelector('.season[data-season="' + season + '"]');
-  if (el) el.classList.add('now');
+  // 🎵 Musik aus dem Spiel: lädt und startet erst auf Klick (kein Autoplay), läuft als Schleife, nochmal klicken = aus.
+  // Das Audio-Objekt lebt außerhalb der Seite, damit es einen Seitentausch (siehe unten) übersteht.
+  var audio = null;
+  var playing = function () { return !!audio && !audio.paused; };
 
-  // 🎵 Musik aus dem Spiel: lädt und startet erst auf Klick (kein Autoplay), läuft als Schleife, nochmal klicken = aus
-  var music = document.querySelector('.music');
-  if (music) {
-    var audio = null;
-    music.addEventListener('click', function () {
-      if (!audio) {
-        audio = new Audio(music.getAttribute('data-src'));
-        audio.loop = true;
-        audio.volume = 0.6;
-      }
-      var on = music.getAttribute('aria-pressed') !== 'true';
-      music.setAttribute('aria-pressed', on ? 'true' : 'false');
-      if (!on) return audio.pause();
-      var p = audio.play();
-      if (p && p.catch) p.catch(function () { music.setAttribute('aria-pressed', 'false'); });
+  // Alles, was an der gerade angezeigten Seite hängt – nach einem Seitentausch wird es neu verbunden
+  function init() {
+    var sel = ios ? '.badge.ios' : android ? '.badge.android' : null;
+    if (sel) document.querySelectorAll(sel).forEach(function (b) { b.classList.add('highlight'); });
+
+    // Aktuelle Jahreszeit (Nordhalbkugel, wie im Spiel)
+    var m = new Date().getMonth() + 1;
+    var season = m >= 3 && m <= 5 ? 'spring' : m >= 6 && m <= 8 ? 'summer' : m >= 9 && m <= 11 ? 'autumn' : 'winter';
+    var el = document.querySelector('.season[data-season="' + season + '"]');
+    if (el) el.classList.add('now');
+
+    var music = document.querySelector('.music');
+    if (music) {
+      music.setAttribute('aria-pressed', playing() ? 'true' : 'false');
+      music.addEventListener('click', function () {
+        if (!audio) {
+          audio = new Audio(music.getAttribute('data-src'));
+          audio.loop = true;
+          audio.volume = 0.6;
+        }
+        var on = music.getAttribute('aria-pressed') !== 'true';
+        music.setAttribute('aria-pressed', on ? 'true' : 'false');
+        if (!on) return audio.pause();
+        var p = audio.play();
+        if (p && p.catch) p.catch(function () { music.setAttribute('aria-pressed', 'false'); });
+      });
+    }
+
+    // Gewählte Sprache merken (nur im Browser, darf fehlschlagen)
+    document.querySelectorAll('.lang a').forEach(function (a) {
+      a.addEventListener('click', function () {
+        try { localStorage.setItem('hobaru2go.lang', a.getAttribute('hreflang')); } catch (e) {}
+      });
     });
   }
 
-  // Gewählte Sprache merken (nur im Browser, darf fehlschlagen)
-  document.querySelectorAll('.lang a').forEach(function (a) {
-    a.addEventListener('click', function () {
-      try { localStorage.setItem('hobaru2go.lang', a.getAttribute('hreflang')); } catch (e) {}
-    });
+  // 🎵 Läuft die Musik, öffnen Links innerhalb der Seite (Sprache EN ↔ DE, Presse, Startseite) die neue Seite ohne
+  // Neuladen: Inhalt holen und austauschen – beim normalen Seitenwechsel würde der Browser die Musik stoppen.
+  // Ohne Musik bleiben es ganz normale Links. Seiten ohne Musik-Knopf (z. B. Datenschutz) werden normal geladen.
+  var shownPath = location.pathname;
+
+  function swap(url, push) {
+    return fetch(url, { credentials: 'same-origin' })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+      })
+      .then(function (html) {
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        if (!doc.querySelector('.music')) throw new Error('Seite ohne Musik-Knopf');
+        // Erst die Adresse wechseln, dann den Inhalt einsetzen: relative Bild-Links passen so zur neuen Seite
+        if (push) history.pushState(null, '', url);
+        document.title = doc.title;
+        document.documentElement.lang = doc.documentElement.lang;
+        document.body.className = doc.body.className;
+        document.body.innerHTML = doc.body.innerHTML; // Skripte darin laufen dabei nicht – init() übernimmt
+        shownPath = new URL(url, location.href).pathname;
+        var hash = new URL(url, location.href).hash;
+        var target = hash && document.getElementById(decodeURIComponent(hash.slice(1)));
+        if (target) target.scrollIntoView();
+        else window.scrollTo(0, 0);
+        init();
+      });
+  }
+
+  document.addEventListener('click', function (e) {
+    if (!playing() || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || a.target || a.hasAttribute('download')) return;
+    var url = new URL(a.href, location.href);
+    if (url.origin !== location.origin) return;
+    if (url.pathname === location.pathname) return; // Sprungmarke auf derselben Seite (#…)
+    if (!/(\/|\.html)$/.test(url.pathname)) return; // Bilder, Musik und andere Dateien normal öffnen
+    e.preventDefault();
+    swap(url.href, true).catch(function () { location.href = url.href; });
   });
+
+  // Zurück/Vorwärts im Browser nach einem Seitentausch
+  window.addEventListener('popstate', function () {
+    if (location.pathname === shownPath) return; // nur eine Sprungmarke
+    if (!playing()) return location.reload();
+    swap(location.href, false).catch(function () { location.reload(); });
+  });
+
+  init();
 })();
