@@ -37,6 +37,27 @@
       });
     }
 
+    // ▶ Video mit Zwei-Klick: erst jetzt wird der Player von youtube-nocookie.com geladen – vorher fliesst nichts an YouTube.
+    // Läuft die Musik der Seite, wird sie dabei angehalten.
+    document.querySelectorAll('.yt[data-yt]').forEach(function (box) {
+      var start = box.querySelector('.yt-start');
+      if (!start) return;
+      start.addEventListener('click', function () {
+        if (playing()) {
+          audio.pause();
+          if (music) music.setAttribute('aria-pressed', 'false');
+        }
+        var f = document.createElement('iframe');
+        f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(box.getAttribute('data-yt')) + '?autoplay=1&rel=0';
+        f.title = box.getAttribute('data-title') || 'YouTube';
+        f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        f.allowFullscreen = true;
+        f.referrerPolicy = 'strict-origin-when-cross-origin';
+        box.innerHTML = '';
+        box.appendChild(f);
+      });
+    });
+
     // Gewählte Sprache merken (nur im Browser, darf fehlschlagen)
     document.querySelectorAll('.lang a').forEach(function (a) {
       a.addEventListener('click', function () {
