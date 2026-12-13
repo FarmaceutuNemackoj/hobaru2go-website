@@ -22,6 +22,8 @@
   .short { background: #EEF7E4; border-left: 4px solid var(--green); padding: 10px 14px; border-radius: 8px; }
   address { font-style: normal; }
   footer { text-align: center; color: var(--soft); font-size: 14px; }
+  nav .more { display: block; margin-top: 6px; font-size: 14px; }
+  .lang-block + .lang-block { margin-top: 18px; }
 </style>
 </head>
 <body>
@@ -30,7 +32,8 @@
     <div class="ham">🐹</div>
     <h1>Hobaru2go</h1>
   </header>
-  <nav><a href="#de">Deutsch</a> · <a href="#en">English</a></nav>
+  <nav><a href="#de">Deutsch</a> · <a href="#en">English</a>
+    <span class="more"><a href="#sr">Srpski</a> · <a href="#fr">Français</a> · <a href="#es">Español</a> · <a href="#it">Italiano</a> · <a href="#ja">日本語</a> · <a href="#ru">Русский</a> · <a href="#tr">Türkçe</a> · <a href="#ko">한국어</a></span></nav>
 
   <section id="de" lang="de">
     <h2>Datenschutzerklärung</h2>
@@ -144,6 +147,42 @@
     <h3>8. Changes</h3>
     <p>Should the app or the website ever change in a way that involves processing further data, this policy will be updated beforehand.</p>
     <p><em>Last updated: December 2026</em></p>
+  </section>
+
+  <section id="more" lang="en">
+    <h2>Short version in other languages</h2>
+    <div id="sr" lang="sr-Latn" class="lang-block">
+      <h3>Srpski</h3>
+      <p class="short"><strong>Ukratko:</strong> Hobaru2go je igra koja radi bez interneta. Nema korisničkog naloga, reklama ni alata za analitiku i praćenje. Aplikacija ne prikuplja lične podatke i ništa ne šalje ni meni ni trećim licima – napredak, podešavanja i dostignuća ostaju samo na tvom uređaju. Kada posetiš veb-sajtove, hosting GitHub obrađuje tehnički neophodne podatke (npr. tvoju IP adresu) u serverskim zapisima. Odgovorno lice: Nikola Bošković, e-pošta: <a href="mailto:nikola@farmaceutunemackoj.de">nikola@farmaceutunemackoj.de</a>. Merodavna je potpuna verzija na nemačkom ili engleskom jeziku (gore).</p>
+    </div>
+    <div id="fr" lang="fr" class="lang-block">
+      <h3>Français</h3>
+      <p class="short"><strong>En bref:</strong> Hobaru2go est un jeu hors ligne. Il n’y a ni compte utilisateur, ni publicité, ni outil d’analyse ou de suivi. L’application ne collecte aucune donnée personnelle et ne transmet rien, ni à moi ni à des tiers : la progression, les réglages et les succès restent uniquement sur votre appareil. Lorsque vous consultez les sites web, l’hébergeur GitHub traite des données techniquement nécessaires (par exemple votre adresse IP) dans ses journaux de serveur. Responsable : Nikola Bošković, e-mail : <a href="mailto:nikola@farmaceutunemackoj.de">nikola@farmaceutunemackoj.de</a>. Seule la version complète en allemand ou en anglais (ci-dessus) fait foi.</p>
+    </div>
+    <div id="es" lang="es" class="lang-block">
+      <h3>Español</h3>
+      <p class="short"><strong>En resumen:</strong> Hobaru2go es un juego sin conexión. No hay cuenta de usuario, ni publicidad, ni herramientas de análisis o seguimiento. La app no recoge datos personales y no envía nada ni a mí ni a terceros: tu progreso, los ajustes y los logros se quedan solo en tu dispositivo. Cuando visitas las páginas web, el proveedor de alojamiento GitHub trata datos técnicamente necesarios (por ejemplo, tu dirección IP) en los registros del servidor. Responsable: Nikola Bošković, correo electrónico: <a href="mailto:nikola@farmaceutunemackoj.de">nikola@farmaceutunemackoj.de</a>. Prevalece la versión completa en alemán o inglés (arriba).</p>
+    </div>
+    <div id="it" lang="it" class="lang-block">
+      <h3>Italiano</h3>
+      <p class="short"><strong>In breve:</strong> Hobaru2go è un gioco offline. Non ci sono account utente, pubblicità né strumenti di analisi o tracciamento. L’app non raccoglie dati personali e non invia nulla né a me né a terzi: progressi, impostazioni e traguardi restano solo sul tuo dispositivo. Quando visiti i siti web, il servizio di hosting GitHub tratta i dati tecnicamente necessari (ad esempio il tuo indirizzo IP) nei log del server. Titolare del trattamento: Nikola Bošković, e-mail: <a href="mailto:nikola@farmaceutunemackoj.de">nikola@farmaceutunemackoj.de</a>. Fa fede la versione completa in tedesco o in inglese (sopra).</p>
+    </div>
+    <div id="ja" lang="ja" class="lang-block">
+      <h3>日本語</h3>
+      <p class="short"><strong>概要:</strong> Hobaru2goはオフラインで遊べるゲームです。ユーザーアカウント、広告、分析・トラッキングツールはありません。アプリは個人データを収集せず、開発者にも第三者にも何も送信しません。進行状況、設定、実績はお使いの端末内にのみ保存されます。ウェブサイトを閲覧すると、ホスティング事業者のGitHubが技術的に必要なデータ（IPアドレスなど）をサーバーログで処理します。責任者：Nikola Bošković、メール：<a href="mailto:nikola@farmaceutunemackoj.de">nikola@farmaceutunemackoj.de</a>。上記のドイツ語版または英語版の全文が正式な内容です。</p>
+    </div>
+    <div id="ru" lang="ru" class="lang-block">
+      <h3>Русский</h3>
+      <p class="short"><strong>Коротко:</strong> Hobaru2go — игра, которая работает без интернета. Нет учётной записи, рекламы, инструментов аналитики или отслеживания. Приложение не собирает персональные данные и ничего не передаёт ни мне, ни третьим лицам: прогресс, настройки и достижения хранятся только на вашем устройстве. При посещении сайтов хостинг-провайдер GitHub обрабатывает технически необходимые данные (например, ваш IP-адрес) в журналах сервера. Ответственный: Nikola Bošković, эл. почта: <a href="mailto:nikola@farmaceutunemackoj.de">nikola@farmaceutunemackoj.de</a>. Юридическую силу имеет полная версия на немецком или английском языке (выше).</p>
+    </div>
+    <div id="tr" lang="tr" class="lang-block">
+      <h3>Türkçe</h3>
+      <p class="short"><strong>Kısaca:</strong> Hobaru2go çevrimdışı oynanan bir oyundur. Kullanıcı hesabı, reklam, analiz veya izleme araçları yoktur. Uygulama kişisel veri toplamaz ve bana veya üçüncü kişilere hiçbir şey göndermez: ilerlemeniz, ayarlarınız ve başarılarınız yalnızca cihazınızda kalır. Web sitelerini ziyaret ettiğinizde barındırma hizmeti GitHub, teknik olarak gerekli verileri (ör. IP adresiniz) sunucu kayıtlarında işler. Sorumlu: Nikola Bošković, e-posta: <a href="mailto:nikola@farmaceutunemackoj.de">nikola@farmaceutunemackoj.de</a>. Geçerli olan, yukarıdaki Almanca veya İngilizce tam metindir.</p>
+    </div>
+    <div id="ko" lang="ko" class="lang-block">
+      <h3>한국어</h3>
+      <p class="short"><strong>요약:</strong> Hobaru2go는 인터넷 없이 즐기는 오프라인 게임입니다. 사용자 계정, 광고, 분석 또는 추적 도구가 없습니다. 앱은 개인정보를 수집하지 않으며 개발자나 제3자에게 아무것도 전송하지 않습니다. 진행 상황, 설정, 업적은 사용자의 기기에만 저장됩니다. 웹사이트를 방문하면 호스팅 업체인 GitHub가 기술적으로 필요한 데이터(예: IP 주소)를 서버 로그에서 처리합니다. 책임자: Nikola Bošković, 이메일: <a href="mailto:nikola@farmaceutunemackoj.de">nikola@farmaceutunemackoj.de</a>. 효력은 위의 독일어 또는 영어 전문을 기준으로 합니다.</p>
+    </div>
   </section>
 
   <footer>© 2026 Nikola Bošković · <a href="https://hobaru2go.com/" style="color:inherit">Hobaru2go</a></footer>
