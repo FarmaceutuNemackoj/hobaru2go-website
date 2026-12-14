@@ -242,6 +242,8 @@ details p { margin: 10px 0 0; color: var(--ink-soft); }
 .yt-start:hover .yt-play, .yt-start:focus-visible .yt-play { transform: scale(1.08); }
 .yt-start:focus-visible { outline: 4px solid var(--sun); outline-offset: -4px; }
 .yt-note a { color: #fff; font-weight: 700; }
+/* Seiten der Hobaru-Post (Bestätigung, Aktivierung) */
+.nl-page-note { text-align: center; margin-top: 28px; }
 /* Newsletter (Infomaniak-Formular) */
 #newsletter { padding-top: 0; }
 .nl-box { max-width: 620px; margin: 0 auto; text-align: center; }
