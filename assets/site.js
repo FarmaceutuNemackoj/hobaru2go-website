@@ -10,7 +10,63 @@
   var playing = function () { return !!audio && !audio.paused; };
 
   // Alles, was an der gerade angezeigten Seite hängt – nach einem Seitentausch wird es neu verbunden
+  // 📬 Hobaru-Post: Die Skripte von Infomaniak (Formular + Spamschutz ALTCHA) lädt die Seite erst, wenn man das Formular
+  // benutzt – vorher fliessen keine Daten an Infomaniak. Einmal je Seitenaufruf (der Formular-Code hängt sich ans Dokument).
+  // Wer sehr schnell absendet, wartet kurz: Das Absenden wird nachgeholt, sobald das Formular-Skript (mit jQuery) bereit ist.
+  var nlState = 0; // 0 = nicht geladen, 1 = lädt, 2 = bereit
+  var nlPending = [];
+  function nlReady() {
+    if (nlState === 2) return;
+    nlState = 2;
+    nlPending.splice(0).forEach(function (f) {
+      if (document.contains(f) && f.requestSubmit) f.requestSubmit();
+    });
+  }
+  function nlLoad(box) {
+    if (nlState) return;
+    nlState = 1;
+    var list = [];
+    try { list = JSON.parse(box.getAttribute('data-scripts') || '[]'); } catch (e) {}
+    // webform_index.js lädt jQuery nach und hängt sich erst danach ans Formular – darauf warten
+    var mo = new MutationObserver(function (muts) {
+      muts.forEach(function (m) {
+        m.addedNodes.forEach(function (n) {
+          if (n.tagName === 'SCRIPT' && /jquery/i.test(n.src || '')) {
+            mo.disconnect();
+            n.addEventListener('load', function () { setTimeout(nlReady, 50); });
+            n.addEventListener('error', nlReady);
+          }
+        });
+      });
+    });
+    mo.observe(document.head, { childList: true });
+    list.forEach(function (s) {
+      var el = document.createElement('script');
+      el.src = s.src;
+      if (s.module) el.type = 'module';
+      else el.async = false;
+      document.head.appendChild(el);
+    });
+    setTimeout(nlReady, 8000); // Notfall, falls jQuery nicht gemeldet wird
+  }
+
   function init() {
+    // 📬 Hobaru-Post: Formular-Skripte erst beim Antippen laden (nlLoad oben) – auch nach dem Sprachwechsel ohne Neuladen
+    document.querySelectorAll('.nl-lazy').forEach(function (box) {
+      var form = box.querySelector('form');
+      ['focusin', 'pointerdown', 'touchstart'].forEach(function (ev) {
+        box.addEventListener(ev, function () { nlLoad(box); }, { once: true, passive: true });
+      });
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          if (nlState === 2) return;
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          nlPending.push(form);
+          nlLoad(box);
+        }, true);
+      }
+    });
     var sel = ios ? '.badge.ios' : android ? '.badge.android' : null;
     if (sel) document.querySelectorAll(sel).forEach(function (b) { b.classList.add('highlight'); });
 
