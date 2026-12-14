@@ -9,18 +9,34 @@
   var audio = null;
   var playing = function () { return !!audio && !audio.paused; };
 
-  // Alles, was an der gerade angezeigten Seite hängt – nach einem Seitentausch wird es neu verbunden
   // 📬 Hobaru-Post: Die Skripte von Infomaniak (Formular + Spamschutz ALTCHA) lädt die Seite erst, wenn man das Formular
   // benutzt – vorher fliessen keine Daten an Infomaniak. Einmal je Seitenaufruf (der Formular-Code hängt sich ans Dokument).
-  // Wer sehr schnell absendet, wartet kurz: Das Absenden wird nachgeholt, sobald das Formular-Skript (mit jQuery) bereit ist.
+  // Bereit ist das Formular erst, wenn jQuery (Formular-Skript) UND der Spamschutz geladen sind; wer vorher absendet, wartet
+  // kurz – das Absenden wird dann nachgeholt. Ohne die Skripte (Blocker, Netz) wird NIE roh an Infomaniak geschickt,
+  // sondern eine Meldung gezeigt (sonst landet man auf einer Seite mit {"err":["altcha"]}).
   var nlState = 0; // 0 = nicht geladen, 1 = lädt, 2 = bereit
   var nlPending = [];
+  var nlJq = false;
   function nlReady() {
     if (nlState === 2) return;
     nlState = 2;
     nlPending.splice(0).forEach(function (f) {
       if (document.contains(f) && f.requestSubmit) f.requestSubmit();
     });
+  }
+  function nlCheck() {
+    var altcha = !window.customElements || !!customElements.get('altcha-widget');
+    if (nlJq && altcha) setTimeout(nlReady, 50);
+  }
+  function nlFail(form) {
+    var p = form.querySelector('.nl-fail');
+    if (!p) {
+      p = document.createElement('p');
+      p.className = 'nl-fail';
+      p.setAttribute('role', 'alert');
+      form.appendChild(p);
+    }
+    p.textContent = 'Sorry, the sign-up form could not be loaded (maybe a content blocker?). Please reload the page and try again.';
   }
   function nlLoad(box) {
     if (nlState) return;
@@ -33,23 +49,34 @@
         m.addedNodes.forEach(function (n) {
           if (n.tagName === 'SCRIPT' && /jquery/i.test(n.src || '')) {
             mo.disconnect();
-            n.addEventListener('load', function () { setTimeout(nlReady, 50); });
+            n.addEventListener('load', function () { nlJq = true; nlCheck(); });
             n.addEventListener('error', nlReady);
           }
         });
       });
     });
     mo.observe(document.head, { childList: true });
+    if (window.customElements) customElements.whenDefined('altcha-widget').then(nlCheck);
     list.forEach(function (s) {
       var el = document.createElement('script');
       el.src = s.src;
       if (s.module) el.type = 'module';
       else el.async = false;
+      el.addEventListener('error', nlReady); // blockiert → gleich «bereit», das Netz unten zeigt die Meldung
       document.head.appendChild(el);
     });
-    setTimeout(nlReady, 8000); // Notfall, falls jQuery nicht gemeldet wird
+    setTimeout(nlReady, 10000); // Notfall, falls nichts gemeldet wird
   }
+  // Letztes Netz: Hat bis zum Fenster niemand das Absenden abgefangen (Formular-Skript fehlt), nicht roh absenden
+  window.addEventListener('submit', function (e) {
+    var f = e.target;
+    if (e.defaultPrevented || !f || !f.closest || !f.closest('.nl-lazy')) return;
+    e.preventDefault();
+    if (nlState === 2) nlFail(f);
+    else nlPending.push(f);
+  });
 
+  // Alles, was an der gerade angezeigten Seite hängt – nach einem Seitentausch wird es neu verbunden
   function init() {
     // 📬 Hobaru-Post: Formular-Skripte erst beim Antippen laden (nlLoad oben) – auch nach dem Sprachwechsel ohne Neuladen
     document.querySelectorAll('.nl-lazy').forEach(function (box) {

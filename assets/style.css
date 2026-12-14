@@ -260,6 +260,7 @@ details p { margin: 10px 0 0; color: var(--ink-soft); }
 .nl-form .inf-message { display: block; color: #cc0033; font-size: 14px; margin-top: 6px; }
 .nl-form .inf-success h4 { font: 800 18px var(--round); color: var(--leaf-dark); margin: 8px 0; }
 .nl-form .inf-btn { display: none; }
+.nl-form .nl-fail { color: #cc0033; font-size: 14px; margin: 10px 0 0; }
 /* Datenschutzseite hobaru.ch */
 .legal { max-width: 820px; padding-top: 34px; padding-bottom: 60px; }
 .legal h2 { font: 800 21px var(--round); color: var(--orange-dark); margin: 34px 0 8px; text-align: left; scroll-margin-top: 20px; }
