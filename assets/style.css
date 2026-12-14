@@ -236,8 +236,9 @@ details p { margin: 10px 0 0; color: var(--ink-soft); }
 .yt-start::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 55%, rgba(0, 0, 0, 0.45)); }
 .yt-play { position: relative; z-index: 1; width: 84px; height: 84px; display: grid; place-items: center; border-radius: 50%;
   background: var(--berry); font-size: 34px; padding-left: 6px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); transition: transform 0.15s; }
-.yt-label { position: absolute; z-index: 1; left: 0; right: 0; bottom: 16px; text-align: center; font: 800 19px var(--round);
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5); }
+/* dunkle Pille, damit die Schrift auch auf hellen oder unruhigen Vorschaubildern lesbar bleibt */
+.yt-label { position: absolute; z-index: 1; left: 50%; bottom: 16px; transform: translateX(-50%); white-space: nowrap;
+  padding: 6px 18px; border-radius: 999px; background: rgba(0, 0, 0, 0.66); font: 800 19px var(--round); }
 .yt-start:hover .yt-play, .yt-start:focus-visible .yt-play { transform: scale(1.08); }
 .yt-start:focus-visible { outline: 4px solid var(--sun); outline-offset: -4px; }
 .yt-note a { color: #fff; font-weight: 700; }
