@@ -167,6 +167,27 @@ section.wrap { padding: 60px 18px; }
 .season .now-tag { display: none; position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--leaf);
   color: #fff; font: 800 12px var(--round); padding: 3px 12px; border-radius: 99px; }
 .season.now .now-tag { display: block; }
+/* 🎉 Nächste Feste (unter den Jahreszeiten) */
+.fests-title { text-align: center; font: 800 24px var(--round); margin: 44px 0 20px; color: var(--ink); }
+.fests { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+.fest { flex: 1 1 240px; max-width: 360px; background: var(--card); border: 2px solid var(--cream-2); border-radius: 22px; overflow: hidden;
+  box-shadow: 0 4px 0 var(--cream-2); }
+.fest[hidden], .fests-box[hidden] { display: none; }
+.fest-pic { position: relative; aspect-ratio: 16 / 9; background: var(--cream-2); }
+.fest-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.fest-text { padding: 14px 16px 18px; }
+.fest-text b { display: block; font: 800 18px/1.25 var(--round); }
+.fest-date { display: block; margin: 2px 0 8px; font-weight: 700; color: var(--orange-dark); }
+.fest-text p { margin: 6px 0 0; font-size: 15px; line-height: 1.45; color: var(--ink-soft); }
+.fest-text em { font-style: normal; font-weight: 700; color: var(--ink); }
+.fest.now { border-color: var(--leaf); box-shadow: 0 0 0 4px rgba(92, 184, 15, 0.25); }
+.fest .now-tag { display: none; position: absolute; top: 10px; left: 10px; background: var(--leaf-dark); color: #fff; font: 800 13px var(--round);
+  padding: 4px 12px; border-radius: 99px; }
+.fest.now .now-tag { display: block; }
+@media (max-width: 700px) {
+  .fests { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -18px; padding: 4px 18px 18px; }
+  .fest { flex: 0 0 78%; scroll-snap-align: center; }
+}
 
 /* ---------- Fair & offline ---------- */
 .fair { color: #fff; text-align: center;

@@ -103,6 +103,20 @@
     var el = document.querySelector('.season[data-season="' + season + '"]');
     if (el) el.classList.add('now');
 
+    // 🎉 Nächste Feste: vergangene ausblenden, laufendes mit «Jetzt» – ohne kommendes Fest verschwindet die ganze Reihe
+    var d = new Date();
+    var today = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    document.querySelectorAll('.fests-box').forEach(function (box) {
+      var left = 0;
+      box.querySelectorAll('.fest').forEach(function (f) {
+        var when = f.getAttribute('data-when').split(' ').map(function (w) { return w.split('/'); });
+        f.hidden = today > when[when.length - 1][1];
+        if (!f.hidden) left++;
+        f.classList.toggle('now', when.some(function (w) { return today >= w[0] && today <= w[1]; }));
+      });
+      box.hidden = left === 0;
+    });
+
     var music = document.querySelector('.music');
     if (music) {
       music.setAttribute('aria-pressed', playing() ? 'true' : 'false');
