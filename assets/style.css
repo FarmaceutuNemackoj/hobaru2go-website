@@ -92,7 +92,8 @@ section.wrap { padding: 60px 18px; }
 
 /* ---------- Screenshots ---------- */
 .shots { display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 10px 18px 26px; margin: 0 -18px; }
-@media (min-width: 1180px) { .shots { justify-content: center; overflow: visible; } }
+/* 6 Bilder brauchen 1310 px – darunter in der Reihe schieben, sonst steht die ganze Seite über */
+@media (min-width: 1360px) { .shots { justify-content: center; overflow: visible; } }
 .phone { flex: 0 0 auto; width: 200px; aspect-ratio: 9 / 19.5; border-radius: 34px; border: 7px solid #23190f; background: #23190f;
   box-shadow: var(--shadow); overflow: hidden; scroll-snap-align: center; }
 .phone img { width: 100%; height: 100%; object-fit: cover; }
@@ -213,7 +214,34 @@ details p { margin: 10px 0 0; color: var(--ink-soft); }
 .dl img { height: 140px; width: auto; max-width: 100%; object-fit: contain; border-radius: 12px; margin-bottom: 6px; }
 .dl small { color: var(--ink-soft); }
 
+/* ---------- Geschichte von Hobaru auf hobaru2go.com (führt zu hobaru.ch und zur Hobaru-Post) ---------- */
+.story { display: grid; grid-template-columns: 1.1fr 1fr; gap: 30px; align-items: center; background: var(--card);
+  border: 2px solid var(--cream-2); border-radius: 30px; padding: 28px; box-shadow: 0 4px 0 var(--cream-2); }
+.story h2 { text-align: left; margin: 12px 0 10px; }
+.story p { margin: 0; color: var(--ink-soft); }
+.story-pic { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; border-radius: 20px; overflow: hidden; color: #fff;
+  text-decoration: none; }
+.story-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.story-pic:hover .yt-play, .story-pic:focus-visible .yt-play { transform: scale(1.08); }
+.story-pic:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
+.story .story-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+.story-btn { display: inline-flex; align-items: center; gap: 10px; padding: 11px 20px; border-radius: 99px; background: var(--berry); color: #fff;
+  font: 800 17px/1.2 var(--round); text-decoration: none; transition: transform 0.15s; }
+.story-btn:hover { transform: translateY(-2px); }
+.story-btn.post { background: var(--sun); color: var(--ink); }
+.story-btn small { display: block; font: 700 13px var(--round); }
+@media (max-width: 780px) {
+  .story { grid-template-columns: 1fr; gap: 20px; padding: 18px; text-align: center; }
+  .story h2 { text-align: center; }
+  .story .story-links { justify-content: center; }
+  .story-btn { text-align: left; }
+}
+
 /* ---------- hobaru.ch (Geschichte / Video) ---------- */
+/* Store-Knöpfe in einer Kachel */
+.tile .stores { justify-content: flex-start; gap: 10px 12px; margin: 16px 0 10px; }
+.tile .badge img { height: 46px; }
+.tile .eu-note { font-size: 14px; }
 .ch .hero .kicker { margin: 26px 0 0; }
 .ch .hero h1 { margin-top: 12px; }
 .video-btn { display: inline-flex; align-items: center; gap: 14px; background: #fff; color: var(--ink); text-decoration: none;
