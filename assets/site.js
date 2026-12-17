@@ -9,91 +9,130 @@
   var audio = null;
   var playing = function () { return !!audio && !audio.paused; };
 
-  // 📬 Hobaru-Post: Die Skripte von Infomaniak (Formular + Spamschutz ALTCHA) lädt die Seite erst, wenn man das Formular
-  // benutzt – vorher fliessen keine Daten an Infomaniak. Einmal je Seitenaufruf (der Formular-Code hängt sich ans Dokument).
-  // Bereit ist das Formular erst, wenn jQuery (Formular-Skript) UND der Spamschutz geladen sind; wer vorher absendet, wartet
-  // kurz – das Absenden wird dann nachgeholt. Ohne die Skripte (Blocker, Netz) wird NIE roh an Infomaniak geschickt,
-  // sondern eine Meldung gezeigt (sonst landet man auf einer Seite mit {"err":["altcha"]}).
-  var nlState = 0; // 0 = nicht geladen, 1 = lädt, 2 = bereit
-  var nlPending = [];
-  var nlJq = false;
-  function nlReady() {
-    if (nlState === 2) return;
-    nlState = 2;
-    nlPending.splice(0).forEach(function (f) {
-      if (document.contains(f) && f.requestSubmit) f.requestSubmit();
-    });
+  // 📬 Hobaru-Post: eigenes Formular → Anmelde-Server (data-api, z. B. post.hobaru.ch) → Brevo.
+  // Spamschutz nach dem ALTCHA-Verfahren: Beim ersten Antippen holt der Browser eine Rechenaufgabe und sucht im Hintergrund
+  // die Zahl n mit SHA-256(salt + n) = challenge. Vorher fliesst nichts an den Server. Beim Absenden gehen E-Mail und Lösung
+  // an subscribe.php; bei Erfolg geht es auf die Seite «Fast geschafft» (data-done). Jede Aufgabe gilt nur einmal.
+  var NL_MSG = {
+    en: {
+      busy: 'One moment …',
+      email: 'Please enter a valid email address.',
+      rate: 'Too many attempts – please try again in an hour.',
+      fail: 'Sorry, that didn’t work. Please try again in a moment.',
+    },
+    de: {
+      busy: 'Einen Moment …',
+      email: 'Bitte gib eine gültige E-Mail-Adresse ein.',
+      rate: 'Zu viele Versuche – bitte versuch es in einer Stunde noch einmal.',
+      fail: 'Das hat leider nicht geklappt. Bitte versuch es gleich noch einmal.',
+    },
+  };
+  var nlCan = !!(window.fetch && window.crypto && crypto.subtle && window.TextEncoder && window.btoa);
+  function nlHex(buf) {
+    var b = new Uint8Array(buf), s = '';
+    for (var i = 0; i < b.length; i++) s += (b[i] < 16 ? '0' : '') + b[i].toString(16);
+    return s;
   }
-  function nlCheck() {
-    var altcha = !window.customElements || !!customElements.get('altcha-widget');
-    if (nlJq && altcha) setTimeout(nlReady, 50);
-  }
-  function nlFail(form) {
-    var p = form.querySelector('.nl-fail');
-    if (!p) {
-      p = document.createElement('p');
-      p.className = 'nl-fail';
-      p.setAttribute('role', 'alert');
-      form.appendChild(p);
-    }
-    p.textContent = 'Sorry, the sign-up form could not be loaded (maybe a content blocker?). Please reload the page and try again.';
-  }
-  function nlLoad(box) {
-    if (nlState) return;
-    nlState = 1;
-    var list = [];
-    try { list = JSON.parse(box.getAttribute('data-scripts') || '[]'); } catch (e) {}
-    // webform_index.js lädt jQuery nach und hängt sich erst danach ans Formular – darauf warten
-    var mo = new MutationObserver(function (muts) {
-      muts.forEach(function (m) {
-        m.addedNodes.forEach(function (n) {
-          if (n.tagName === 'SCRIPT' && /jquery/i.test(n.src || '')) {
-            mo.disconnect();
-            n.addEventListener('load', function () { nlJq = true; nlCheck(); });
-            n.addEventListener('error', nlReady);
-          }
+  // Aufgabe holen und lösen → { payload (Base64 wie bei ALTCHA), at (Zeitpunkt der Aufgabe) }
+  function nlSolve(api) {
+    var at = Date.now();
+    return fetch(api + '/challenge.php', { cache: 'no-store' })
+      .then(function (r) {
+        if (!r.ok) throw new Error('challenge ' + r.status);
+        return r.json();
+      })
+      .then(function (c) {
+        var enc = new TextEncoder();
+        function step(n) {
+          var batch = [];
+          for (var i = 0; i < 500 && n + i <= c.maxnumber; i++) batch.push(n + i);
+          if (!batch.length) throw new Error('no solution');
+          return Promise.all(batch.map(function (k) { return crypto.subtle.digest('SHA-256', enc.encode(c.salt + k)); }))
+            .then(function (hs) {
+              for (var j = 0; j < hs.length; j++) if (nlHex(hs[j]) === c.challenge) return batch[j];
+              return step(n + batch.length);
+            });
+        }
+        return step(0).then(function (number) {
+          var p = { algorithm: c.algorithm, challenge: c.challenge, number: number, salt: c.salt, signature: c.signature };
+          return { payload: btoa(JSON.stringify(p)), at: at };
         });
       });
-    });
-    mo.observe(document.head, { childList: true });
-    if (window.customElements) customElements.whenDefined('altcha-widget').then(nlCheck);
-    list.forEach(function (s) {
-      var el = document.createElement('script');
-      el.src = s.src;
-      if (s.module) el.type = 'module';
-      else el.async = false;
-      el.addEventListener('error', nlReady); // blockiert → gleich «bereit», das Netz unten zeigt die Meldung
-      document.head.appendChild(el);
-    });
-    setTimeout(nlReady, 10000); // Notfall, falls nichts gemeldet wird
   }
-  // Letztes Netz: Hat bis zum Fenster niemand das Absenden abgefangen (Formular-Skript fehlt), nicht roh absenden
-  window.addEventListener('submit', function (e) {
-    var f = e.target;
-    if (e.defaultPrevented || !f || !f.closest || !f.closest('.nl-lazy')) return;
-    e.preventDefault();
-    if (nlState === 2) nlFail(f);
-    else nlPending.push(f);
-  });
+  function nlSetup(box) {
+    var form = box.querySelector('form');
+    if (!form || form.getAttribute('data-ready')) return;
+    form.setAttribute('data-ready', '1');
+    var api = box.getAttribute('data-api');
+    var msg = NL_MSG[box.getAttribute('data-lang') === 'de' ? 'de' : 'en'];
+    var input = form.querySelector('input[type="email"]');
+    var trap = form.querySelector('input[name="website"]');
+    var btn = form.querySelector('[type="submit"]');
+    var out = form.querySelector('.nl-msg');
+    var solving = null;
+    function show(text, err) {
+      out.textContent = text || '';
+      out.hidden = !text;
+      out.classList.toggle('err', !!err);
+    }
+    function start() {
+      if (solving || !nlCan) return;
+      solving = nlSolve(api);
+      solving.catch(function () { solving = null; });
+    }
+    if (nlCan) btn.disabled = false;
+    ['focusin', 'pointerdown', 'touchstart'].forEach(function (ev) {
+      box.addEventListener(ev, start, { passive: true });
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (btn.disabled) return;
+      var email = (input.value || '').trim();
+      input.value = email;
+      if (!email || !input.checkValidity()) {
+        show(msg.email, true);
+        input.focus();
+        return;
+      }
+      btn.disabled = true;
+      show(msg.busy);
+      start();
+      solving
+        .then(function (s) {
+          // Der Server nimmt Lösungen erst ein paar Sekunden nach der Aufgabe an (Bots sind schneller)
+          var wait = Math.max(0, s.at + 2500 - Date.now());
+          return new Promise(function (res) { setTimeout(res, wait); }).then(function () {
+            return fetch(api + '/subscribe.php', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email: email, website: trap ? trap.value : '', altcha: s.payload }),
+            });
+          });
+        })
+        .then(function (r) {
+          return r.json().catch(function () { return {}; });
+        })
+        .then(function (j) {
+          if (j && j.ok) {
+            location.href = box.getAttribute('data-done');
+            return;
+          }
+          solving = null;
+          btn.disabled = false;
+          show(j && j.error === 'email' ? msg.email : j && j.error === 'rate' ? msg.rate : msg.fail, true);
+        })
+        .catch(function () {
+          solving = null;
+          btn.disabled = false;
+          show(msg.fail, true);
+        });
+    });
+  }
 
   // Alles, was an der gerade angezeigten Seite hängt – nach einem Seitentausch wird es neu verbunden
   function init() {
-    // 📬 Hobaru-Post: Formular-Skripte erst beim Antippen laden (nlLoad oben) – auch nach dem Sprachwechsel ohne Neuladen
-    document.querySelectorAll('.nl-lazy').forEach(function (box) {
-      var form = box.querySelector('form');
-      ['focusin', 'pointerdown', 'touchstart'].forEach(function (ev) {
-        box.addEventListener(ev, function () { nlLoad(box); }, { once: true, passive: true });
-      });
-      if (form) {
-        form.addEventListener('submit', function (e) {
-          if (nlState === 2) return;
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          nlPending.push(form);
-          nlLoad(box);
-        }, true);
-      }
-    });
+    // 📬 Hobaru-Post: Formular verbinden (nlSetup oben) – auch nach dem Sprachwechsel ohne Neuladen
+    document.querySelectorAll('.nl-api').forEach(nlSetup);
     var sel = ios ? '.badge.ios' : android ? '.badge.android' : null;
     if (sel) document.querySelectorAll(sel).forEach(function (b) { b.classList.add('highlight'); });
 

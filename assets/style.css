@@ -302,7 +302,7 @@ details p { margin: 10px 0 0; color: var(--ink-soft); }
 @media (prefers-reduced-motion: reduce) { #newsletter:target .nl-box { animation: none; } }
 /* Seiten der Hobaru-Post (Bestätigung, Aktivierung) */
 .nl-page-note { text-align: center; margin-top: 28px; }
-/* Newsletter (Infomaniak-Formular) */
+/* Newsletter (eigenes Formular → post.hobaru.ch → Brevo) */
 #newsletter { padding-top: 0; }
 .nl-box { max-width: 620px; margin: 0 auto; text-align: center; }
 .nl-box .em { margin: 0 auto 14px; background: #fff3cf; }
@@ -318,12 +318,14 @@ details p { margin: 10px 0 0; color: var(--ink-soft); }
 .nl-form .nl-row input[type="email"] { width: 100%; box-sizing: border-box; }
 .nl-form .nl-row .inf-submit { flex: none; }
 .nl-form .nl-row input[type="submit"] { margin: 0; min-height: 51px; white-space: nowrap; }
-.nl-form .inf-rgpd { font-size: 13px; line-height: 1.5; opacity: 0.9; max-width: 520px; margin: 12px auto 6px; }
-.nl-form .inf-input.inf-error input { border-color: #cc0033; }
-.nl-form .inf-message { display: block; color: #cc0033; font-size: 14px; margin-top: 6px; }
-.nl-form .inf-success h4 { font: 800 18px var(--round); color: var(--leaf-dark); margin: 8px 0; }
-.nl-form .inf-btn { display: none; }
-.nl-form .nl-fail { color: #cc0033; font-size: 14px; margin: 10px 0 0; }
+.nl-form input[type="submit"]:disabled { opacity: 0.6; cursor: wait; }
+/* Falle für Bots: für Menschen unsichtbar, aber nicht display:none (das überspringen manche Bots) */
+.nl-form .nl-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.nl-form .nl-msg { font-size: 14px; margin: 10px 0 0; }
+.nl-form .nl-msg.err { color: #cc0033; }
+/* Social-Media-Links (Kachel auf hobaru.ch, zweite Zeile in der Fusszeile) */
+.social-links { font: 800 16px var(--round); line-height: 1.9; }
+footer nav.social { font-weight: 500; margin-top: -4px; }
 /* Datenschutzseite hobaru.ch */
 .legal { max-width: 820px; padding-top: 34px; padding-bottom: 60px; }
 .legal h2 { font: 800 21px var(--round); color: var(--orange-dark); margin: 34px 0 8px; text-align: left; scroll-margin-top: 20px; }
